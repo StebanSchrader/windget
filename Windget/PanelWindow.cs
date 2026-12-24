@@ -36,7 +36,7 @@ public abstract class PanelWindow : Window
         var ex = (long)Native.GetWindowLongPtrW(Handle, Native.GWL_EXSTYLE);
         Native.SetWindowLongPtrW(Handle, Native.GWL_EXSTYLE, (nint)((ex | Native.WS_EX_TOOLWINDOW) & ~Native.WS_EX_APPWINDOW));
         var round = 2;
-        Native.DwmSetWindowAttribute(Handle, 33, ref round, sizeof(int));
+        if (Native.DwmSetWindowAttribute(Handle, 33, ref round, sizeof(int)) != 0) Root.CornerRadius = default; // Windows 10 : fenêtres carrées.
         _proc = (h, m, w, l, _, _) => m == 0x83 && w != 0 ? 0 : Native.DefSubclassProc(h, m, w, l); // Pas de cadre système.
         Native.SetWindowSubclass(Handle, _proc, 1, 0);
 

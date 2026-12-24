@@ -62,7 +62,7 @@ public sealed class ClockWidget : IWidget, IPausable
     static TextBlock Text(double size, double opacity, Windows.UI.Text.FontWeight? weight = null, string text = "") => new()
     {
         Text = text, FontSize = size, Opacity = opacity, FontWeight = weight ?? FontWeights.Normal,
-        FontFamily = new FontFamily("Segoe UI Variable Display"), TextWrapping = TextWrapping.NoWrap,
+        FontFamily = new FontFamily("Segoe UI Variable Display, Segoe UI"), TextWrapping = TextWrapping.NoWrap,
     };
 
     public void Resize(Size size)

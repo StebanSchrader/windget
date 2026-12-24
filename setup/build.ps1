@@ -1,4 +1,4 @@
-﻿# Crée dist\Windget-Setup.exe. Demande le SDK .NET 9 et Inno Setup 6 (winget install JRSoftware.InnoSetup).
+﻿# Crée dist\Windget-Setup-Windows-10.exe et -11.exe. Demande le SDK .NET 9 et Inno Setup 6 (winget install JRSoftware.InnoSetup).
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $app = Join-Path $root 'dist\app'
@@ -8,6 +8,8 @@ if (Test-Path $app) { Remove-Item $app -Recurse }
 dotnet publish (Join-Path $root 'Windget') -c Release --self-contained true -o $app "-p:BaseOutputPath=$root\dist\bin\"
 if ($LASTEXITCODE) { throw 'La compilation a échoué.' }
 if (-not $iscc) { throw 'Inno Setup 6 est introuvable.' }
-& $iscc /Qp (Join-Path $PSScriptRoot 'windget.iss')
-if ($LASTEXITCODE) { throw "L'installateur n'a pas pu être créé." }
-Get-Item (Join-Path $root 'dist\Windget-Setup.exe')
+foreach ($windows in 10, 11) {
+    & $iscc /Qp "/DTarget=$windows" (Join-Path $PSScriptRoot 'windget.iss')
+    if ($LASTEXITCODE) { throw "L'installateur n'a pas pu être créé." }
+}
+Get-Item (Join-Path $root 'dist\Windget-Setup-*.exe')

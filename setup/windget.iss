@@ -1,5 +1,9 @@
 ﻿; Installateur de Windget. À compiler avec build.ps1.
 #define Version "0.1.0"
+; Donné par build.ps1 : 11 ou 10. Les fichiers installés sont les mêmes.
+#ifndef Target
+  #define Target "11"
+#endif
 
 [Setup]
 AppId={{52759E60-CF76-45C8-B002-16DFF1984B8F}
@@ -12,7 +16,11 @@ PrivilegesRequired=lowest
 DefaultDirName={localappdata}\Programs\Windget
 DisableProgramGroupPage=yes
 DisableDirPage=yes
+#if Target == "10"
+MinVersion=10.0.19041
+#else
 MinVersion=10.0.22000
+#endif
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
@@ -20,7 +28,7 @@ SetupIconFile=..\Windget\menu\windget.ico
 UninstallDisplayIcon={app}\Windget.exe
 UninstallDisplayName=Windget
 OutputDir=..\dist
-OutputBaseFilename=Windget-Setup
+OutputBaseFilename=Windget-Setup-Windows-{#Target}
 Compression=lzma2/max
 SolidCompression=yes
 ; L'app se ferme elle-même, pour rendre les icônes à Windows.
@@ -34,7 +42,7 @@ Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 Type: filesandordirs; Name: "{app}\galerie"
 
 [Files]
-; L'entrée du menu moderne demande une signature : l'installateur utilise l'ancien menu clic droit.
+; L'entrée du menu moderne demande une signature : l'installateur utilise l'ancien, qui est aussi le seul de Windows 10.
 Source: "..\dist\app\*"; DestDir: "{app}"; Excludes: "*.pdb,AppxManifest.xml,WindgetMenu.dll,\images"; Flags: recursesubdirs ignoreversion
 
 [Icons]

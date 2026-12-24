@@ -27,6 +27,7 @@ public sealed class WidgetManager
     readonly DesktopWatch _desktop = new();
     UndoWindow? _undo;
     int _failures;
+    nint _host = DesktopIcons.Host();
     readonly uint _taskbarCreated = Native.RegisterWindowMessageW("TaskbarCreated");
 
     public WidgetManager()
@@ -51,6 +52,8 @@ public sealed class WidgetManager
         _zoom.Interval = TimeSpan.FromMilliseconds(200);
         _zoom.Tick += (_, _) =>
         {
+            // Sur Windows 10, les icônes peuvent changer de fenêtre : les widgets passeraient derrière le fond d'écran.
+            if (DesktopIcons.Host() is var host && host != _host) { _host = host; foreach (var w in _windows.Where(w => !w.Held)) w.Anchor(); }
             if (!IconKeeper.ReadGrid()) return;
             PlaceAll(animate: true);
             _icons.Arrange(Taken(null), resized: true);

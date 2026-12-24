@@ -49,7 +49,7 @@ public sealed class UndoWindow : Window
         ex = (ex | Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE) & ~Native.WS_EX_APPWINDOW;
         Native.SetWindowLongPtrW(_handle, Native.GWL_EXSTYLE, (nint)ex);
         var round = 2;
-        Native.DwmSetWindowAttribute(_handle, 33, ref round, sizeof(int));
+        if (Native.DwmSetWindowAttribute(_handle, 33, ref round, sizeof(int)) != 0) _root.CornerRadius = default; // Windows 10 : fenêtres carrées.
         _proc = OnMessage;
         Native.SetWindowSubclass(_handle, _proc, 1, 0);
 

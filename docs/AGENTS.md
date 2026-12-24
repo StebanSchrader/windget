@@ -1,7 +1,7 @@
 # Créer un widget Windget
 
 Ce guide est destiné à un agent IA. Il contient tout ce qu'il faut pour écrire un widget pour Windget, une app de widgets
-pour le bureau de Windows 11, puis pour le publier.
+pour le bureau de Windows 10 et 11, puis pour le publier.
 
 ## Règles
 

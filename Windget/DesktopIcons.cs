@@ -81,6 +81,14 @@ public static class DesktopIcons
         return new POINT { X = (int)(r & 0xFFFF), Y = (int)(r >> 16 & 0xFFFF) };
     }
 
+    /// <summary>Fenêtre qui porte les icônes : Progman ou, sur Windows 10 après la vue des tâches ou un diaporama, un WorkerW passé devant lui.</summary>
+    public static nint Host()
+    {
+        const uint GA_ROOT = 2;
+        var host = GetAncestor(FindList(), GA_ROOT);
+        return host != 0 ? host : FindWindowExW(0, 0, "Progman", null);
+    }
+
     static nint FindDefView()
     {
         var found = FindWindowExW(FindWindowExW(0, 0, "Progman", null), 0, "SHELLDLL_DefView", null);
@@ -92,6 +100,7 @@ public static class DesktopIcons
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern nint FindWindowExW(nint parent, nint after, string? cls, string? title);
     [DllImport("user32.dll")] static extern bool IsWindow(nint h);
+    [DllImport("user32.dll")] static extern nint GetAncestor(nint h, uint flags);
     [DllImport("user32.dll")] static extern nint SendMessageTimeoutW(nint h, uint m, nint w, nint l, uint flags, uint ms, out nint result);
     [DllImport("user32.dll")] static extern bool ClientToScreen(nint h, ref POINT p);
 

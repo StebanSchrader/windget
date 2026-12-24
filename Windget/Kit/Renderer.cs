@@ -87,7 +87,7 @@ sealed class Renderer(string folder, HoverTracker hover, Action<JsValue, JsValue
         FrameworkElement e = type switch
         {
             "row" or "column" or "stack" or "spacer" => new XamlGrid(),
-            "text" => new TextBlock { FontFamily = new FontFamily("Segoe UI Variable Text") },
+            "text" => new TextBlock { FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI") },
             "icon" => new FontIcon(),
             "image" => new Border(),
             "progress" => new ProgressBar(),

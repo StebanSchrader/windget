@@ -93,7 +93,7 @@ public sealed class WidgetWindow : Window
     public void Show() => AppWindow.Show(false);
 
     /// <summary>
-    /// Le bureau (Progman) devient propriétaire de la fenêtre : elle reste juste au-dessus de lui,
+    /// Le bureau (la fenêtre des icônes) devient propriétaire de la fenêtre : elle reste juste au-dessus de lui,
     /// donc visible avec Win+D, et sous toutes les autres fenêtres grâce à WM_WINDOWPOSCHANGING.
     /// </summary>
     public void Anchor()
@@ -101,7 +101,7 @@ public sealed class WidgetWindow : Window
         var ex = (long)Native.GetWindowLongPtrW(Handle, Native.GWL_EXSTYLE);
         ex = (ex | Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE) & ~Native.WS_EX_APPWINDOW;
         Native.SetWindowLongPtrW(Handle, Native.GWL_EXSTYLE, (nint)ex);
-        Native.SetWindowLongPtrW(Handle, Native.GWLP_HWNDPARENT, Native.FindWindowW("Progman", null));
+        Native.SetWindowLongPtrW(Handle, Native.GWLP_HWNDPARENT, DesktopIcons.Host());
         Native.SetWindowPos(Handle, Native.HWND_BOTTOM, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | 0x20 /* SWP_FRAMECHANGED */);
     }
 

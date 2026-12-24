@@ -1,6 +1,6 @@
 # Windget
 
-Des widgets sur le bureau de Windows 11, simples et légers.
+Des widgets sur le bureau de Windows 10 et 11, simples et légers.
 
 - Ils restent sur le bureau, alignés sur la grille des icônes, sous les autres fenêtres.
 - Ils sont dessinés avec de vrais contrôles Windows : aucun navigateur n'est chargé.
@@ -11,14 +11,18 @@ Windget est un prototype.
 
 ## Installer
 
-Télécharge `Windget-Setup.exe` dans la [dernière version](https://github.com/StebanSchrader/windget/releases/latest) et lance-le.
-Il faut Windows 11, en 64 bits (x64). L'installateur n'est pas signé : Windows peut afficher un avertissement.
+Télécharge l'installateur et lance-le :
+
+- [Windows 11](https://github.com/StebanSchrader/windget/releases/download/v0.1.0/Windget-Setup-Windows-11.exe)
+- [Windows 10](https://github.com/StebanSchrader/windget/releases/download/v0.1.0-windows10/Windget-Setup-Windows-10.exe), version 2004 ou plus récente
+
+Il faut un Windows 64 bits (x64). L'installateur n'est pas signé : Windows peut afficher un avertissement.
 
 Windget se lance ensuite avec Windows. Ça se coupe dans le clic droit d'un widget. Pour l'enlever : Paramètres > Applications.
 
 ## Compiler
 
-Il faut Windows 11 et le [SDK .NET 9](https://dotnet.microsoft.com/download).
+Il faut Windows 10 ou 11 et le [SDK .NET 9](https://dotnet.microsoft.com/download).
 
 ```powershell
 cd Windget

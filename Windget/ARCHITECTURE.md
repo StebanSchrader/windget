@@ -47,7 +47,7 @@ auprès de l'Explorateur (`DesktopIcons.cs`) et relue quand elle change. Une tai
   et range à sa place, en colonnes autour des widgets. Le réglage de Windows est rétabli en quittant.
 - *Placement libre* : seules les icônes recouvertes bougent, et elles reviennent quand la place se libère.
 
-**Ancrage :** la fenêtre du bureau (`Progman`) est propriétaire de chaque widget, et l'app force
+**Ancrage :** la fenêtre qui porte les icônes (`Progman`, ou un `WorkerW` sur Windows 10) est propriétaire de chaque widget, et l'app force
 le widget tout en bas de la pile. Windows ne documente pas cet usage : à revérifier après
 chaque grosse mise à jour.
 

@@ -18,13 +18,16 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <ApplicationIcon>menu\windget.ico</ApplicationIcon>
+    <!-- Le programme ne doit pas contenir le chemin du dossier de celui qui le compile. -->
+    <PathMap>$(MSBuildProjectDirectory)=Windget</PathMap>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Jint" Version="4.18.2" />
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <!-- Seulement l'interface : le paquet complet ajoute les modules d'IA de Windows, inutiles ici. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
   </ItemGroup>
   <ItemGroup>
     <!-- Widgets en JavaScript livrés avec l'app. -->

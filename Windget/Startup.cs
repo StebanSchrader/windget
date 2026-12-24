@@ -20,6 +20,14 @@ static class Startup
         }
     }
 
+    /// <summary>À la désinstallation. L'entrée d'une autre copie de l'app est laissée.</summary>
+    public static void Unregister()
+    {
+        if (!Enabled) return;
+        using var k = Registry.CurrentUser.CreateSubKey(Key);
+        k.DeleteValue(Name, throwOnMissingValue: false);
+    }
+
     public static void EnableOnce()
     {
         try

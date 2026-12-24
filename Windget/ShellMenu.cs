@@ -22,5 +22,11 @@ static class ShellMenu
         catch (Exception e) when (e is UnauthorizedAccessException or IOException or System.Security.SecurityException) { }
     }
 
-    public static void Unregister() => Registry.CurrentUser.DeleteSubKeyTree(Key, throwOnMissingSubKey: false);
+    /// <summary>L'entrée d'une autre copie de l'app est laissée.</summary>
+    public static void Unregister()
+    {
+        using (var key = Registry.CurrentUser.OpenSubKey(Key))
+            if (key == null || !string.Equals(key.GetValue("Icon") as string, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase)) return;
+        Registry.CurrentUser.DeleteSubKeyTree(Key, throwOnMissingSubKey: false);
+    }
 }

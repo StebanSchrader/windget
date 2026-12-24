@@ -34,6 +34,7 @@ dotnet run -c Release
 | `galerie/` | Widgets JavaScript livrés avec l'app |
 | `menu/` | Entrée du menu clic droit de Windows 11 (C++) |
 | `../docs/`, `CreatePage.cs` | Page du bouton « Créer un widget » et `AGENTS.md`, le guide à donner à une IA. En ligne grâce à GitHub Pages |
+| `../setup/` | Installateur et désinstallateur (Inno Setup) |
 | `Widgets/IWidget.cs` | Contrat entre l'app et un widget |
 | `Widgets/ClockWidget.cs` | L'horloge |
 

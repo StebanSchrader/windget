@@ -1,6 +1,5 @@
 ﻿; Installateur de Windget. À compiler avec build.ps1.
-#define Version "0.1.0"
-; Donné par build.ps1 : 11 ou 10. Les fichiers installés sont les mêmes.
+; Donnés par build.ps1 : la version de Windget.csproj, et 11 ou 10 pour Windows. Les fichiers installés sont les mêmes.
 #ifndef Target
   #define Target "11"
 #endif

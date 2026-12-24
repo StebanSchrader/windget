@@ -78,7 +78,8 @@ apparaît à la prochaine ouverture de la galerie. Toute évolution de ce kit do
   "type": "script",
   "main": "widget.js",
   "sizes": { "min": [2, 2], "default": [2, 2], "max": [4, 4] },
-  "permissions": []
+  "permissions": [],
+  "windget": "0.2"
 }
 ```
 
@@ -168,8 +169,10 @@ ou prend trop de mémoire, il est arrêté et l'erreur s'affiche dans le widget.
 
 **Communauté** (`Kit/Community.cs`) : pas de serveur, l'app cherche elle-même les dépôts GitHub publics qui ont le topic `windget-widget`.
 - À l'ouverture de la galerie : une recherche, puis le `manifest.json` de chaque dépôt, gardés 10 minutes. Sans compte, GitHub permet
-  10 recherches par minute et en rend 100 par page : seuls les 100 dépôts les plus étoilés sont lus. Coller l'adresse d'un dépôt marche toujours.
+  10 recherches par minute et en rend 100 par page : les 100 dépôts les plus étoilés sont lus. Au-delà de 100, la recherche de la galerie interroge aussi GitHub. Coller l'adresse d'un dépôt marche toujours.
 - L'archive est téléchargée avant la demande d'accord : ce qui est accepté est exactement ce qui est installé, dans `communaute/`.
+- `windget`, dans le manifeste, est la première version de l'app qui convient. Obligatoire ici : une app trop ancienne l'indique et refuse d'installer.
+  En ajoutant une fonction au kit, augmenter `<Version>` et l'écrire dans `../docs/AGENTS.md`. Rien à préciser pour Windows, le rendu est le même.
 - L'identifiant vient du dépôt (`github:auteur/widget`), jamais du manifeste. La permission `"server"` est refusée.
 - Une mise à jour n'est jamais automatique et repasse par la demande d'accord.
 - Personne ne vérifie les widgets, et il n'y a pas encore de liste noire.

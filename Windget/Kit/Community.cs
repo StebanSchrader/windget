@@ -36,8 +36,15 @@ public static partial class Community
     static readonly HttpClient Http = new(new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false, AutomaticDecompression = DecompressionMethods.All })
     { Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = MaxDownload };
 
+    /// <summary>GitHub ne rend que cent dépôts par recherche.</summary>
+    const int PageSize = 100;
+
     static List<CommunityWidget>? _known;
+    static bool _more;
     static DateTime _read;
+    static readonly Dictionary<string, (DateTime Read, List<CommunityWidget> Found)> Searches = [];
+
+    static readonly Version Current = typeof(Community).Assembly.GetName().Version!;
 
     public static string Folder { get; } = Path.Combine(AppContext.BaseDirectory, "communaute");
 
@@ -49,7 +56,30 @@ public static partial class Community
     public static async Task<List<CommunityWidget>> List()
     {
         if (_known != null && DateTime.UtcNow - _read < Fresh) return _known;
-        using var answer = JsonDocument.Parse(await Get($"https://api.github.com/search/repositories?q=topic:{Topic}&sort=stars&per_page=100"));
+        (_known, var total) = await Ask("");
+        _more = total > PageSize;
+        _read = DateTime.UtcNow;
+        return _known;
+    }
+
+    /// <summary>
+    /// Demande à GitHub les widgets dont le dépôt, la description ou le README contient ces mots. Inutile, donc vide,
+    /// tant que <see cref="List"/> les connaît tous.
+    /// </summary>
+    public static async Task<List<CommunityWidget>> Search(string text)
+    {
+        // Seulement des mots : « user:… » ou des guillemets changeraient le sens de la recherche.
+        var words = Words().Replace(text, " ").Trim().ToLowerInvariant();
+        if (!_more || words.Length < 2 || words.Length > 100) return [];
+        if (Searches.TryGetValue(words, out var known) && DateTime.UtcNow - known.Read < Fresh) return known.Found;
+        var (found, _) = await Ask(Uri.EscapeDataString(words) + "+in:name,description,readme+");
+        Searches[words] = (DateTime.UtcNow, found);
+        return found;
+    }
+
+    static async Task<(List<CommunityWidget> Found, int Total)> Ask(string terms)
+    {
+        using var answer = JsonDocument.Parse(await Get($"https://api.github.com/search/repositories?q={terms}topic:{Topic}&sort=stars&per_page={PageSize}"));
         using var slots = new SemaphoreSlim(8);
         var found = await Task.WhenAll(answer.RootElement.GetProperty("items").EnumerateArray().Select(r => (
             Repo: r.GetProperty("full_name").GetString()!, Branch: r.GetProperty("default_branch").GetString()!,
@@ -66,8 +96,7 @@ public static partial class Community
             catch (CommunityException) { return null; }
             finally { slots.Release(); }
         }));
-        _read = DateTime.UtcNow;
-        return _known = found.OfType<CommunityWidget>().ToList();
+        return (found.OfType<CommunityWidget>().ToList(), answer.RootElement.GetProperty("total_count").GetInt32());
     }
 
     /// <summary>« github.com/auteur/widget » collé dans la recherche.</summary>
@@ -125,6 +154,7 @@ public static partial class Community
             if (!files.TryGetValue("manifest.json", out var text) || Manifest.Parse(System.Text.Encoding.UTF8.GetString(text)) is not { } m)
                 throw new CommunityException("Ce dépôt ne contient pas de widget valable : son manifest.json manque ou est incorrect.");
             if (Problem(m) is { } problem) throw new CommunityException(problem);
+            if (TooRecent(m)) throw new CommunityException($"Ce widget demande Windget {m.Windget}, et tu as la version {Current.ToString(3)}. Mets Windget à jour, puis réessaie.");
             if (!files.ContainsKey(m.Main)) throw new CommunityException($"Le fichier « {m.Main} » manque dans ce widget.");
             return new Package(repo, Commit().IsMatch(archive.Comment) ? archive.Comment : "", m, files);
         }
@@ -135,7 +165,11 @@ public static partial class Community
     static string? Problem(Manifest m) =>
         m.Permissions.Contains("server") ? "Ce widget demande l'accès à tes serveurs, interdit aux widgets de la communauté."
         : m.Permissions.FirstOrDefault(p => Describe(p) == null) is { } p ? $"Ce widget demande un accès inconnu : « {p} »."
+        : m.Windget == "" ? "Ce widget n'indique pas la version de Windget qu'il demande."
         : null;
+
+    /// <summary>Le widget se sert de fonctions que cette version de l'app n'a pas.</summary>
+    public static bool TooRecent(Manifest m) => Version.TryParse(m.Windget, out var needed) && needed > Current;
 
     /// <summary>Permission en clair, ou null si elle est inconnue.</summary>
     public static string? Describe(string permission) => permission switch
@@ -197,6 +231,8 @@ public static partial class Community
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
+    [GeneratedRegex(@"[^\w-]+")]
+    private static partial Regex Words();
     [GeneratedRegex(@"^(?:https?://)?(?:www\.)?github\.com/([A-Za-z0-9-]{1,39})/([A-Za-z0-9._-]{0,99}[A-Za-z0-9_-])(?:[/?#].*)?$", RegexOptions.IgnoreCase)]
     private static partial Regex Link();
     /// <summary>Chemins simples : pas de « .. », de fichier caché, de lecteur ni de flux NTFS.</summary>

@@ -17,11 +17,11 @@ public sealed class GalleryWindow : PanelWindow
 
     readonly WidgetManager _manager;
     readonly List<IWidget> _previews = [];
-    readonly TextBox _search = new() { PlaceholderText = "Rechercher un widget ou une application", FontSize = 15, VerticalAlignment = VerticalAlignment.Center };
+    readonly TextBox _search = new() { PlaceholderText = "Rechercher un widget, une application ou un auteur", FontSize = 15, VerticalAlignment = VerticalAlignment.Center };
     readonly TextBlock _allTitle = Heading("Tous les widgets");
     readonly StackPanel _recents = new() { Spacing = 10 };
     readonly XamlGrid _all = Cards();
-    readonly TextBlock _empty = new() { Text = "Aucun widget trouvé", Opacity = 0.7, Margin = new Thickness(0, 24, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
+    readonly TextBlock _empty = new() { Text = "Aucun widget installé ne correspond", Opacity = 0.7, Margin = new Thickness(0, 24, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
     readonly Dictionary<string, UIElement> _cards = [];
     readonly StackPanel _community = new() { Spacing = 10 };
     readonly XamlGrid _shared = Cards();
@@ -30,14 +30,22 @@ public sealed class GalleryWindow : PanelWindow
     /// <summary>Widgets de GitHub, null tant qu'ils ne sont pas arrivés.</summary>
     List<CommunityWidget>? _published;
     string _problem = "";
+    /// <summary>Résultats demandés à GitHub pour ce texte, en plus des widgets déjà listés.</summary>
+    (string Query, List<CommunityWidget> Found) _more = ("", []);
+    readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _ask;
     bool _closed, _busy;
 
     public GalleryWindow(WidgetManager manager) : base("Ajouter un widget", 780, 560)
     {
         _manager = manager;
+        // GitHub limite les recherches : on attend que la personne ait fini d'écrire.
+        _ask = DispatcherQueue.CreateTimer();
+        _ask.Interval = TimeSpan.FromMilliseconds(700);
+        _ask.IsRepeating = false;
+        _ask.Tick += (_, _) => SearchMore();
         Catalog.Refresh();
         Build();
-        Closed += (_, _) => { _closed = true; StopPreviews(); };
+        Closed += (_, _) => { _closed = true; _ask.Stop(); StopPreviews(); };
         LoadCommunity();
     }
 
@@ -76,7 +84,7 @@ public sealed class GalleryWindow : PanelWindow
         XamlGrid.SetRow(scroll, 1);
         root.Children.Add(scroll);
 
-        _search.TextChanged += (_, _) => Refresh();
+        _search.TextChanged += (_, _) => { Refresh(); _ask.Stop(); _ask.Start(); };
         _search.KeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Enter && _found.Count > 0) _manager.Add(_found[0]); };
         root.Loaded += (_, _) => _search.Focus(FocusState.Programmatic);
         Refresh();
@@ -116,12 +124,14 @@ public sealed class GalleryWindow : PanelWindow
     {
         var link = Community.FromLink(query);
         var shown = link != null ? [link]
-            : (_published ?? []).Where(w => !Community.Installed(w) || Community.Outdated(w)).Where(w => Catalog.Matches(query, $"{w.Name} {w.Manifest?.App} {w.Owner}")).ToList();
+            : (_published ?? []).Where(w => Catalog.Matches(query, $"{w.Name} {w.Repo} {w.Manifest?.App}"))
+                .Concat(_more.Query == query ? _more.Found : []).DistinctBy(w => w.Id)
+                .Where(w => !Community.Installed(w) || Community.Outdated(w)).ToList();
         _state.Text = shown.Count > 0 ? "" : _problem != "" ? _problem : _published == null ? "Recherche sur GitHub…"
+            : query != "" ? "Aucun autre widget de la communauté ne correspond."
             : _published.Count == 0 ? "Aucun widget publié pour l'instant." : "Tu as déjà installé tous les widgets publiés.";
         _state.Visibility = _state.Text == "" ? Visibility.Collapsed : Visibility.Visible;
-        _community.Visibility = shown.Count > 0 || query == "" ? Visibility.Visible : Visibility.Collapsed;
-        _empty.Visibility = _found.Count == 0 && shown.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        _empty.Visibility = _found.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         Fill(_shared, shown.Select(SharedCard).ToList());
     }
 
@@ -130,7 +140,23 @@ public sealed class GalleryWindow : PanelWindow
         try { _published = await Community.List(); }
         catch (CommunityException e) { _problem = e.Message; }
         catch (Exception) { _problem = "La réponse de GitHub est illisible."; }
-        if (!_closed) RefreshCommunity(_search.Text.Trim());
+        if (_closed) return;
+        RefreshCommunity(_search.Text.Trim());
+        SearchMore();
+    }
+
+    async void SearchMore()
+    {
+        var query = _search.Text.Trim();
+        if (_published == null || query == "" || query == _more.Query || Community.FromLink(query) != null) return;
+        try
+        {
+            var found = await Community.Search(query);
+            if (_closed || query != _search.Text.Trim()) return; // Le texte a changé entre-temps.
+            _more = (query, found);
+            if (found.Count > 0) RefreshCommunity(query);
+        }
+        catch (Exception) { } // Les widgets déjà listés restent affichés.
     }
 
     static TextBlock Heading(string text) => new() { Text = text, FontSize = 14, FontWeight = FontWeights.SemiBold };
@@ -209,7 +235,7 @@ public sealed class GalleryWindow : PanelWindow
         picture.Child = w.Preview != null
             ? new Image { Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage { DecodePixelHeight = 224, UriSource = w.Preview }, Stretch = Stretch.Uniform }
             : new FontIcon { Glyph = "\uE74C", FontSize = 32, Opacity = 0.6 };
-        var note = w.Manifest == null ? $"Installer depuis GitHub · {w.Owner}" : Community.Outdated(w) ? $"Mise à jour disponible · {w.Owner}" : $"par {w.Owner} · ★ {w.Stars}";
+        var note = w.Manifest is { } m && Community.TooRecent(m) ? $"Demande Windget {m.Windget} · {w.Owner}" : w.Manifest == null ? $"Installer depuis GitHub · {w.Owner}" : Community.Outdated(w) ? $"Mise à jour disponible · {w.Owner}" : $"par {w.Owner} · ★ {w.Stars}";
         var content = new StackPanel { Spacing = 2 };
         content.Children.Add(picture);
         content.Children.Add(new TextBlock { Text = w.Name, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });

@@ -47,7 +47,8 @@ Si le widget n'apparaît pas dans la galerie, son `manifest.json` est incorrect.
   "sizes": { "min": [2, 2], "default": [2, 2], "max": [4, 4] },
   "permissions": [],
   "settings": [],
-  "preview": "apercu.png"
+  "preview": "apercu.png",
+  "windget": "0.2"
 }
 ```
 
@@ -55,6 +56,9 @@ Si le widget n'apparaît pas dans la galerie, son `manifest.json` est incorrect.
 - `sizes` : largeur et hauteur en cases d'icône du bureau, jamais en pixels. Il faut `min` ≤ `default` ≤ `max`.
 - `permissions` : `"media"`, `"system"`, ou l'adresse exacte d'un site en HTTPS, sans chemin : `"https://api.exemple.com"`.
 - `settings` : voir « Réglages ». `preview` : image PNG, JPEG ou WebP du dépôt, sans espace dans son nom.
+- `windget` : première version de Windget qui a toutes les fonctions utilisées. **Obligatoire pour publier.** Tout ce guide marche dès `"0.2"`.
+  Une fonction ajoutée plus tard dira sa version ici. Il n'y a pas de version de Windows à indiquer : Windget dessine le widget de la même
+  façon sur Windows 10 et 11.
 
 ## widget.js
 
@@ -159,7 +163,7 @@ un sous-menu du clic droit, et la valeur vide est le choix par défaut.
 ## Avant de rendre le widget
 
 1. `manifest.json` est du JSON valide, et `main` existe.
-2. Chaque site contacté est dans `permissions`, et aucune permission n'est inutile.
+2. `windget` est rempli. Chaque site contacté est dans `permissions`, et aucune permission n'est inutile.
 3. Le contenu tient dans la plus petite taille.
 4. `w.preview` montre un exemple.
 5. L'utilisateur l'a vu sur son bureau. Tu ne peux pas le vérifier à sa place : demande-lui ce qu'il voit.
@@ -181,4 +185,6 @@ on peut l'installer en collant l'adresse du dépôt dans la recherche de la gale
 - Sont installés : `.js`, `.mjs`, `.json`, `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`. 200 fichiers et 20 Mo au plus. Dans les noms de
   fichiers, reste sur des lettres simples, des chiffres et des tirets.
 - La permission `"server"` est interdite aux widgets de la communauté.
+- La recherche de la galerie porte sur `name`, `app` et le nom du dépôt. Écris aussi une description courte sur GitHub : elle sert quand
+  il y a beaucoup de widgets.
 - Mettre à jour : pousse sur la branche par défaut. La galerie propose alors la mise à jour.

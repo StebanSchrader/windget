@@ -20,6 +20,7 @@
     <ApplicationIcon>menu\windget.ico</ApplicationIcon>
     <!-- Le programme ne doit pas contenir le chemin du dossier de celui qui le compile. -->
     <PathMap>$(MSBuildProjectDirectory)=Windget</PathMap>
+    <Version>0.2.0</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

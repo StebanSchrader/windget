@@ -13,8 +13,8 @@ Windget est un prototype.
 
 Télécharge l'installateur et lance-le :
 
-- [Windows 11](https://github.com/StebanSchrader/windget/releases/download/v0.1.0/Windget-Setup-Windows-11.exe)
-- [Windows 10](https://github.com/StebanSchrader/windget/releases/download/v0.1.0-windows10/Windget-Setup-Windows-10.exe), version 2004 ou plus récente
+- [Windows 11](https://github.com/StebanSchrader/windget/releases/latest/download/Windget-Setup-Windows-11.exe)
+- [Windows 10](https://github.com/StebanSchrader/windget/releases/latest/download/Windget-Setup-Windows-10.exe), version 2004 ou plus récente
 
 Il faut un Windows 64 bits (x64). L'installateur n'est pas signé : Windows peut afficher un avertissement.
 

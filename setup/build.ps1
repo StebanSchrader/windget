@@ -8,8 +8,9 @@ if (Test-Path $app) { Remove-Item $app -Recurse }
 dotnet publish (Join-Path $root 'Windget') -c Release --self-contained true -o $app "-p:BaseOutputPath=$root\dist\bin\"
 if ($LASTEXITCODE) { throw 'La compilation a échoué.' }
 if (-not $iscc) { throw 'Inno Setup 6 est introuvable.' }
+$version = ([xml](Get-Content (Join-Path $root 'Windget\Windget.csproj'))).Project.PropertyGroup.Version
 foreach ($windows in 10, 11) {
-    & $iscc /Qp "/DTarget=$windows" (Join-Path $PSScriptRoot 'windget.iss')
+    & $iscc /Qp "/DTarget=$windows" "/DVersion=$version" (Join-Path $PSScriptRoot 'windget.iss')
     if ($LASTEXITCODE) { throw "L'installateur n'a pas pu être créé." }
 }
 Get-Item (Join-Path $root 'dist\Windget-Setup-*.exe')

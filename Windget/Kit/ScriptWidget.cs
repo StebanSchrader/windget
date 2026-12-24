@@ -25,6 +25,8 @@ public sealed class Manifest
     public SettingField[] Settings { get; set; } = [];
     /// <summary>Image du dépôt montrée dans la galerie avant l'installation.</summary>
     public string Preview { get; set; } = "";
+    /// <summary>Première version de Windget qui sait afficher ce widget, « 0.2 ». Obligatoire pour la communauté.</summary>
+    public string Windget { get; set; } = "";
 
     public sealed class SizeSet
     {
@@ -45,7 +47,8 @@ public sealed class Manifest
         if (m.Permissions == null || m.Permissions.Contains(null!) || m.Settings == null) return null;
         if (m.Settings.Any(f => f is not { Key: not null, Label: not null } || f.Choices?.Any(c => c is not { Value: not null, Label: not null }) == true)) return null;
         if (m.Settings.DistinctBy(f => f.Key).Count() != m.Settings.Length) return null;
-        m.App ??= ""; m.Preview ??= "";
+        m.App ??= ""; m.Preview ??= ""; m.Windget ??= "";
+        if (m.Windget != "" && !Version.TryParse(m.Windget, out _)) return null;
         if (m.Main.StartsWith("./", StringComparison.Ordinal)) m.Main = m.Main[2..];
         return m;
     }

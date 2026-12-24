@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Créer un widget Windget</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16181d);--ink:light-dark(#16181d,#f3f4f6);--soft:light-dark(#555b66,#a9afba);--line:light-dark(#dfe2e7,#32363f);--blue:light-dark(#005fb8,#60cdff);--on:light-dark(#fff,#00263d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+header{background:linear-gradient(#0b4f9c,#3d8ddb);color:#fff}
+.in{max-width:1080px;margin:auto;padding:clamp(32px,5vw,72px) max(5vw,20px)}
+header .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;align-items:center}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:0 0 16px;font-weight:600}
+header p{font-size:18px;margin:0 0 28px;max-width:34em}
+.get{display:inline-block;background:#fff;color:#0b4f9c;font-weight:600;padding:12px 22px;border-radius:6px;text-decoration:none}
+.get:hover{background:#e8f1fb}
+a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.demo{display:grid;gap:16px;justify-items:center}
+.widget{width:200px;height:200px;border-radius:10px;background:#ffffffd9;color:#16181d;display:grid;place-content:center;justify-items:center;gap:12px;box-shadow:0 10px 0 -4px #0003}
+.widget b{font-size:60px;line-height:1}
+.widget button{font:inherit;min-height:44px;padding:0 24px;border:0;border-radius:6px;background:#0000000f;color:inherit;cursor:pointer}
+.widget button:hover{background:#0000001f}
+pre{margin:0;overflow-x:auto;font:14px/1.6 "Cascadia Code",Consolas,monospace}
+.demo pre{width:100%;background:#0a2a4f;border-radius:10px;padding:16px 20px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:8px 40px;padding:26px 0;border-top:1px solid var(--line)}
+li:first-child{border:0;padding-top:0}
+h2{font-size:22px;line-height:1.25;margin:0;font-weight:600}
+li p{margin:0 0 12px}li p:last-child{margin:0}
+code{font:.92em "Cascadia Code",Consolas,monospace;overflow-wrap:anywhere}
+blockquote{margin:0 0 12px;padding:14px 18px;border:1px solid var(--line);border-radius:8px}
+main a{color:var(--blue)}
+@media(max-width:720px){header .in,li{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div>
+    <h1>Crée ton widget avec une IA</h1>
+    <p>Donne ce guide à Claude, ChatGPT, Cursor ou un autre agent, puis dis-lui ce que tu veux voir sur ton bureau. Pas besoin de savoir coder.</p>
+    <a class="get" href="AGENTS.md" download="AGENTS.md">Télécharger AGENTS.md</a>
+  </div>
+  <div class="demo">
+    <div class="widget"><b id="n">0</b><button id="plus">+1</button></div>
+<pre>let n = 0;
+
+export default (w) => w.column([
+  w.text(n, { size: 48 }),
+  w.button("+1", () => n++),
+]);</pre>
+  </div>
+</div></header>
+<main class="in"><ol>
+  <li><h2>Donne le guide à ton IA</h2><div>
+    <p>Joins <code>AGENTS.md</code> à ta conversation, ou mets-le dans le dossier où ton agent travaille. Puis demande, par exemple :</p>
+    <blockquote>Lis AGENTS.md et fais-moi un widget qui compte les jours avant mes vacances, avec la date dans les réglages.</blockquote>
+  </div></li>
+  <li><h2>Pose-le sur ton bureau</h2><div>
+    <p>Le dossier du widget va dans <code>Documents\Windget Widgets</code>. Un agent qui a accès à ton PC le fait tout seul.</p>
+    <p>Fais ensuite un clic droit sur le bureau, « Ajouter un widget », et il est dans la liste. À chaque modification du code, il se recharge.</p>
+  </div></li>
+  <li><h2>Partage-le si tu veux</h2><div>
+    <p>Mets-le dans un dépôt GitHub public et ajoute-lui le topic <code>windget-widget</code>. Il apparaît alors dans la partie « Communauté » de la galerie, chez tout le monde.</p>
+    <p>Avant d'installer, chacun voit à quoi ton widget demande accès.</p>
+  </div></li>
+</ol></main>
+<script>
+let n = 0;
+document.getElementById("plus").onclick = () => { document.getElementById("n").textContent = ++n; };
+</script>
+</body>
+</html>

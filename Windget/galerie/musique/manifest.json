@@ -1,0 +1,9 @@
+{
+  "id": "windget.musique",
+  "name": "Musique",
+  "app": "YouTube Music, Spotify, navigateurs",
+  "type": "script",
+  "main": "widget.js",
+  "sizes": { "min": [2, 2], "default": [4, 2], "max": [6, 6] },
+  "permissions": ["media"]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "windget.systeme",
+  "name": "Batterie et système",
+  "app": "Windows, Bluetooth",
+  "type": "script",
+  "main": "widget.js",
+  "sizes": { "min": [2, 2], "default": [4, 2], "max": [6, 4] },
+  "permissions": ["system"],
+  "settings": [
+    {
+      "key": "priorite",
+      "label": "Afficher en priorité",
+      "choices": [
+        { "value": "", "label": "Automatique" },
+        { "value": "processeur", "label": "Processeur" },
+        { "value": "memoire", "label": "Mémoire (RAM)" },
+        { "value": "batterie", "label": "Batterie du PC" },
+        { "value": "bluetooth", "label": "Appareils Bluetooth" }
+      ]
+    }
+  ]
+}

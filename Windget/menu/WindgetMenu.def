@@ -1,0 +1,4 @@
+LIBRARY WindgetMenu
+EXPORTS
+  DllGetClassObject PRIVATE
+  DllCanUnloadNow PRIVATE

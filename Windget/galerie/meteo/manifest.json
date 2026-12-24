@@ -1,0 +1,10 @@
+{
+  "id": "windget.meteo",
+  "name": "Météo",
+  "app": "Open-Meteo",
+  "type": "script",
+  "main": "widget.js",
+  "sizes": { "min": [2, 2], "default": [4, 2], "max": [6, 6] },
+  "permissions": ["https://api.open-meteo.com", "https://geocoding-api.open-meteo.com"],
+  "settings": [{ "key": "ville", "label": "Ville", "placeholder": "Par exemple Lyon" }]
+}
